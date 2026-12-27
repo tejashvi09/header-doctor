@@ -20,4 +20,5 @@ jobs:
           node-version: ${{ matrix.node }}
       - run: node --test
       - name: CLI smoke test
-        run: printf 'HTTP/1.1 200 OK\nstrict-transport-security: max-age=63072000\n' | node cli.mjs - --json > /dev/null
+        run: |
+          printf 'HTTP/1.1 200 OK\nstrict-transport-security: max-age=63072000\n' | node cli.mjs - --json > /dev/null
