@@ -2,6 +2,8 @@
 
 > **Build #001 of [100 Builds](https://tejashvitiwari.com/builds/)**: one working project every weekday.
 
+[![tests](https://github.com/tejashvi09/header-doctor/actions/workflows/test.yml/badge.svg)](https://github.com/tejashvi09/header-doctor/actions/workflows/test.yml)
+
 **Grade a website's HTTP security headers, find out in plain English what each problem means, and get the exact lines to fix it.**
 
 **[Try it live →](https://tejashvi09.github.io/header-doctor/)** It runs entirely in your browser. Nothing you paste is sent anywhere.
