@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Header Doctor · grade your HTTP security headers</title>
+    <meta name="description" content="Paste a site's response headers and get a security grade, a plain-English explanation of every problem, and the exact fix for nginx, Express or Netlify. Runs entirely in your browser.">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'none'">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <meta name="theme-color" content="#0b0d14">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header class="top">
+        <a class="brand" href="./">
+            <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="5" width="26" height="22" rx="5"/><path d="M8 12h10M8 17h7M8 22h9"/><circle cx="23.5" cy="19.5" r="4.5"/><path d="M21.6 19.6l1.4 1.4 2.6-2.7"/></svg>
+            <span>Header Doctor</span>
+        </a>
+        <nav class="top-links">
+            <a href="https://tejashvitiwari.com/builds/" class="series">Build #001 of 100 Builds</a>
+            <a href="https://github.com/tejashvi09/header-doctor">GitHub</a>
+        </nav>
+    </header>
+
+    <main>
+        <section class="intro">
+            <h1>Is your site wearing its <span class="hl">seatbelt</span>?</h1>
+            <p>Security headers are one-line instructions your server sends with every page: "only use HTTPS", "don't let other sites frame me", "only run my own scripts". Paste a response and get a grade, a plain-English reason for every problem, and the exact lines to fix it.</p>
+        </section>
+
+        <div class="grid">
+            <section class="panel input-panel" aria-labelledby="in-title">
+                <div class="panel-head">
+                    <h2 id="in-title">Response headers</h2>
+                    <div class="samples" role="group" aria-label="Load a sample">
+                        <span>Try:</span>
+                        <button type="button" data-sample="leaky">Leaky</button>
+                        <button type="button" data-sample="halfway">Halfway</button>
+                        <button type="button" data-sample="solid">Solid</button>
+                    </div>
+                </div>
+                <textarea id="raw" spellcheck="false" autocomplete="off" aria-label="Paste response headers here" placeholder="HTTP/2 200
+content-type: text/html
+strict-transport-security: max-age=31536000
+..."></textarea>
+                <div class="input-foot">
+                    <button type="button" id="clear" class="ghost">Clear</button>
+                    <p class="privacy"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Runs in your browser. Nothing you paste leaves this page.</p>
+                </div>
+                <details class="howto">
+                    <summary>How do I get my headers?</summary>
+                    <ol>
+                        <li><strong>Terminal:</strong> run <code>curl -sI https://your-site.com</code> and paste the output.</li>
+                        <li><strong>Browser:</strong> open DevTools (F12) → <em>Network</em> → reload → click the first request → <em>Headers</em> → <em>Response Headers</em> → tick <em>Raw</em> and copy.</li>
+                        <li><strong>CLI:</strong> skip the copy-paste: clone the <a href="https://github.com/tejashvi09/header-doctor">repo</a> and run <code>node cli.mjs https://your-site.com</code>.</li>
+                    </ol>
+                </details>
+            </section>
+
+            <section class="panel result-panel" aria-labelledby="out-title" aria-live="polite">
+                <h2 id="out-title" class="sr-only">Results</h2>
+                <div id="empty" class="empty">
+                    <svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="44"/><path d="M40 62l13 13 28-30"/></svg>
+                    <p>Paste headers on the left, or try a sample, to see the diagnosis.</p>
+                </div>
+                <div id="report" hidden>
+                    <div class="score">
+                        <svg class="ring" viewBox="0 0 120 120" aria-hidden="true">
+                            <circle class="ring-track" cx="60" cy="60" r="50"/>
+                            <circle class="ring-arc" id="arc" cx="60" cy="60" r="50" pathLength="100"/>
+                        </svg>
+                        <div class="grade-box"><span id="grade" class="grade">F</span><span id="score" class="score-num">0/100</span></div>
+                        <div class="tally">
+                            <p id="verdict" class="verdict"></p>
+                            <ul class="counts">
+                                <li class="c-fail"><b id="n-fail">0</b> problems</li>
+                                <li class="c-warn"><b id="n-warn">0</b> warnings</li>
+                                <li class="c-pass"><b id="n-pass">0</b> passed</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <ul id="results" class="results"></ul>
+                    <div id="fixes" class="fixes">
+                        <div class="fix-head">
+                            <h3>Copy-paste fix</h3>
+                            <div class="tabs" role="tablist" aria-label="Server type">
+                                <button role="tab" data-flavour="headers" aria-selected="true">Headers</button>
+                                <button role="tab" data-flavour="nginx" aria-selected="false">nginx</button>
+                                <button role="tab" data-flavour="express" aria-selected="false">Express</button>
+                                <button role="tab" data-flavour="netlify" aria-selected="false">Netlify</button>
+                            </div>
+                        </div>
+                        <div class="code-wrap">
+                            <pre><code id="fix-code"></code></pre>
+                            <button type="button" class="copy" data-copy="fix-code">Copy</button>
+                        </div>
+                        <p class="note">Start with these, then tighten the Content-Security-Policy to the scripts your site really loads. Test before deploying: a strict CSP can block your own scripts.</p>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <footer class="foot">
+        <p>Built by <a href="https://tejashvitiwari.com">Tejashvi Tiwari</a> as Build #001 of <a href="https://tejashvitiwari.com/builds/">100 Builds</a>. Grading is a starting point, not a full security audit.</p>
+    </footer>
+
+    <script type="module" src="app.js"></script>
+</body>
+</html>
